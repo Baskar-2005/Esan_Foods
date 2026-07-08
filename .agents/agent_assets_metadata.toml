@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "bnOgc4Cl-iucZrHoBMVA3"
+uri = "file://Konjoondu_Oorgai_Pricing_Proposal.txt"
+type = "text"
+title = "Konjoondu Oorgai — Pricing Proposal"
