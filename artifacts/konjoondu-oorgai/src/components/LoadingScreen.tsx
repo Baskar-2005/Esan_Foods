@@ -159,7 +159,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
           setPhase('burst');
           setTimeout(() => {
             setPhase('exit');
-            setTimeout(onComplete, 1050);
+            setTimeout(onComplete, 1200);
           }, 700);
         }
       }, 16);
@@ -221,26 +221,35 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
         {!isExit && wisps.map(w => <Wisp key={w.id} {...w} />)}
       </AnimatePresence>
 
-      {/* ── JAR (gentle idle sway) ── */}
+      {/* ── JAR (gentle idle sway, tilts + pours on exit) ── */}
       <motion.div
         className="absolute inset-0 flex items-center justify-center"
         style={{ marginTop: '-4%' }}
         animate={{
           opacity: isExit ? 0 : 1,
-          y: isExit ? 30 : 0,
-          scale: isExit ? 0.94 : 1,
+          y: isExit ? 60 : 0,
+          scale: isExit ? 0.85 : 1,
         }}
-        transition={{ duration: 0.45, ease: 'easeIn' }}
+        transition={isExit
+          ? { duration: 0.6, ease: 'easeIn', delay: 0.35 }
+          : { duration: 0.45, ease: 'easeIn' }
+        }
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.7, y: 40, rotate: 0 }}
-          animate={{ opacity: 1, scale: 1, y: 0, rotate: [0, 1.2, 0, -1.2, 0] }}
-          transition={{
-            opacity: { duration: 0.8, ease: [0.22, 1.1, 0.3, 1] },
-            scale: { duration: 0.8, ease: [0.22, 1.1, 0.3, 1] },
-            y: { duration: 0.8, ease: [0.22, 1.1, 0.3, 1] },
-            rotate: { duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 },
-          }}
+          animate={isExit
+            ? { opacity: 1, scale: 1, y: 0, rotate: 58 }
+            : { opacity: 1, scale: 1, y: 0, rotate: [0, 1.2, 0, -1.2, 0] }
+          }
+          transition={isExit
+            ? { rotate: { duration: 0.55, ease: [0.4, 0, 0.2, 1] } }
+            : {
+                opacity: { duration: 0.8, ease: [0.22, 1.1, 0.3, 1] },
+                scale: { duration: 0.8, ease: [0.22, 1.1, 0.3, 1] },
+                y: { duration: 0.8, ease: [0.22, 1.1, 0.3, 1] },
+                rotate: { duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 },
+              }
+          }
           style={{ transformOrigin: '100px 260px' }}
         >
           <svg width="200" height="290" viewBox="-10 -30 220 320" overflow="visible">
@@ -308,7 +317,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
                 />
                 {/* light shimmer glints on liquid surface */}
                 <motion.circle
-                  cy={2} r={3} fill="url(#sparkleGrad)"
+                  cx={30} cy={2} r={3} fill="url(#sparkleGrad)"
                   animate={{ cx: [30, 170, 30], opacity: [0, 0.8, 0] }}
                   transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
                 />
@@ -433,7 +442,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
               className="absolute inset-x-0 bottom-0"
               initial={{ height: '0%' }}
               animate={{ height: '115%' }}
-              transition={{ duration: 0.95, ease: [0.65, 0, 0.2, 1] }}
+              transition={{ duration: 0.9, ease: [0.65, 0, 0.2, 1], delay: 0.4 }}
               style={{ background: 'linear-gradient(180deg, #7fc158 0%, #4f9a3e 55%, #2f6b2e 100%)' }}
             >
               {/* wavy leading edge */}

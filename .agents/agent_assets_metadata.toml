@@ -1,5 +1,34 @@
 uploads = []
-generated = []
+
+[[generated]]
+id = "ADGOGd4Mok3RdBgkyPXMi"
+uri = "file://attached_assets/generated_images/hero_bg.png"
+type = "image"
+title = "hero background ingredients"
+
+[[generated]]
+id = "GA6GjOGsgnp3nC_0rYdh4"
+uri = "file://attached_assets/generated_images/usage_milk.png"
+type = "image"
+title = "warm milk health mix"
+
+[[generated]]
+id = "cE9Podm4cx-XzoDrG65NI"
+uri = "file://attached_assets/generated_images/usage_keerai.png"
+type = "image"
+title = "keerai powder idly"
+
+[[generated]]
+id = "o2lWNbPvK3cMJ9I7XCMAP"
+uri = "file://attached_assets/generated_images/usage_protein.png"
+type = "image"
+title = "protein powder shake"
+
+[[generated]]
+id = "YekbVRBnfXFpU7wcqCufZ"
+uri = "file://attached_assets/generated_images/usage_pirandai.png"
+type = "image"
+title = "pirandai podi dosa"
 
 [[outputs]]
 id = "bnOgc4Cl-iucZrHoBMVA3"

@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Star, ShieldCheck, Leaf, Clock, ArrowDown, ShoppingBag, BookOpen } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
-import heroImg from '@assets/hero-bg.jpg';
+import heroImg from '@assets/hero-bg.png';
 
 function AnimatedHeadline() {
   const lines: { text: string; accent?: boolean }[] = [
