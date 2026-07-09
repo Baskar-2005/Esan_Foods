@@ -178,6 +178,40 @@ function Fly({ x, startY, size, delay, dur }: {
   );
 }
 
+/* ── Twinkling sparkle ── */
+function Sparkle({ x, y, size, delay, dur }: {
+  x: string; y: string; size: number; delay: number; dur: number;
+}) {
+  return (
+    <motion.div
+      className="absolute pointer-events-none"
+      style={{
+        left: x, top: y, width: size, height: size,
+        background: 'radial-gradient(circle, rgba(220,255,220,0.95) 0%, rgba(134,212,120,0.4) 40%, transparent 75%)',
+        borderRadius: '50%',
+      }}
+      animate={{ opacity: [0, 1, 0], scale: [0.2, 1.3, 0.2] }}
+      transition={{ delay, duration: dur, repeat: Infinity, repeatDelay: dur * 1.4, ease: 'easeInOut' }}
+    />
+  );
+}
+
+/* ── Expanding shockwave ring for finale ── */
+function Shockwave({ delay, color }: { delay: number; color: string }) {
+  return (
+    <motion.div
+      className="absolute rounded-full pointer-events-none"
+      style={{
+        left: '50%', top: '50%', border: `1.5px solid ${color}`,
+        marginLeft: -2, marginTop: -2, width: 4, height: 4,
+      }}
+      initial={{ opacity: 0.9, scale: 1 }}
+      animate={{ opacity: 0, scale: 160 }}
+      transition={{ delay, duration: 1.1, ease: [0.15, 0.7, 0.3, 1] }}
+    />
+  );
+}
+
 export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<'in' | 'load' | 'burst' | 'exit'>('in');
@@ -197,13 +231,26 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
 
   /* burst dots */
   const burst = useMemo(() =>
-    Array.from({ length: 30 }, (_, i) => ({
+    Array.from({ length: 42 }, (_, i) => ({
       id: i,
-      angle: (i / 30) * Math.PI * 2,
-      dist: 100 + (i * 19) % 110,
-      size: 3 + (i * 3) % 8,
+      angle: (i / 42) * Math.PI * 2,
+      dist: 110 + (i * 17) % 160,
+      size: 3 + (i * 3) % 9,
       color: ['hsl(93,70%,64%)', 'hsl(142,60%,52%)', 'hsl(42,80%,66%)', 'hsl(170,60%,58%)'][i % 4],
     })), []);
+
+  /* twinkling sparkles */
+  const sparkles = useMemo(() => {
+    const rand = rng(19);
+    return Array.from({ length: 26 }, (_, i) => ({
+      id: i,
+      x: `${rand() * 100}%`,
+      y: `${rand() * 100}%`,
+      size: rand() * 3 + 1.5,
+      delay: rand() * 4,
+      dur: rand() * 1.2 + 1.2,
+    }));
+  }, []);
 
   useEffect(() => {
     const t1 = setTimeout(() => setPhase('load'), 600);
@@ -282,6 +329,33 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
         }}
       />
 
+      {/* ── AURORA COLOR-SHIFT WASH ── */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none mix-blend-screen"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: isExit ? 0 : [0, 0.5, 0.35, 0.5, 0.3] }}
+        transition={{ duration: 6, times: [0, 0.2, 0.5, 0.75, 1], repeat: Infinity, ease: 'easeInOut' }}
+        style={{
+          background: 'radial-gradient(ellipse 60% 50% at 35% 30%, hsla(93,70%,55%,0.25) 0%, transparent 60%), radial-gradient(ellipse 55% 50% at 68% 70%, hsla(160,65%,50%,0.22) 0%, transparent 60%)',
+        }}
+      />
+
+      {/* ── TWINKLING SPARKLES ── */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {sparkles.map(s => <Sparkle key={s.id} {...s} />)}
+      </div>
+
+      {/* ── FINALE SHOCKWAVES ── */}
+      <AnimatePresence>
+        {isBurst && (
+          <>
+            <Shockwave delay={0} color="rgba(134,212,120,0.8)" />
+            <Shockwave delay={0.1} color="rgba(200,245,180,0.6)" />
+            <Shockwave delay={0.22} color="rgba(134,212,120,0.4)" />
+          </>
+        )}
+      </AnimatePresence>
+
       {/* ── CONIC RAYS ── */}
       <motion.div
         className="absolute inset-0 flex items-center justify-center"
@@ -340,7 +414,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
         {flies.map(f => <Fly key={f.id} {...f} />)}
       </div>
 
-      {/* ── AMBIENT GLOW ── */}
+      {/* ── AMBIENT GLOW (breathing) ── */}
       <motion.div
         className="absolute pointer-events-none"
         style={{
@@ -349,12 +423,25 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
         initial={{ opacity: 0 }} animate={{ opacity: isExit ? 0 : 1 }}
         transition={{ duration: 1.8, delay: 0.3 }}
       >
-        <div style={{
-          width: 360, height: 360, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(60,180,60,0.16) 0%, rgba(30,100,50,0.06) 50%, transparent 72%)',
-          filter: 'blur(32px)',
-        }} />
+        <motion.div
+          animate={{ scale: [1, 1.18, 1], opacity: [0.85, 1, 0.85] }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+          style={{
+            width: 360, height: 360, borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(60,180,60,0.16) 0%, rgba(30,100,50,0.06) 50%, transparent 72%)',
+            filter: 'blur(32px)',
+          }}
+        />
       </motion.div>
+
+      {/* ── INITIAL FLASH-IN ── */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none z-50"
+        style={{ background: 'radial-gradient(circle, rgba(220,255,220,0.9) 0%, transparent 65%)' }}
+        initial={{ opacity: 1 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
+      />
 
       {/* ── BURST PARTICLES ── */}
       <AnimatePresence>
@@ -418,8 +505,12 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
           </motion.div>
         </motion.div>
 
-        {/* ESAN — per-letter spring flip */}
-        <div style={{ perspective: 700, display: 'flex', justifyContent: 'center' }}>
+        {/* ESAN — per-letter spring flip, with continuous glow pulse */}
+        <motion.div
+          style={{ perspective: 700, display: 'flex', justifyContent: 'center' }}
+          animate={{ filter: ['drop-shadow(0 0 18px rgba(134,212,120,0.35))', 'drop-shadow(0 0 34px rgba(134,212,120,0.65))', 'drop-shadow(0 0 18px rgba(134,212,120,0.35))'] }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 2.3 }}
+        >
           {'ESAN'.split('').map((ch, i) => (
             <motion.span
               key={i}
@@ -447,7 +538,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
               {ch}
             </motion.span>
           ))}
-        </div>
+        </motion.div>
 
         {/* FOODS — letter-spacing expand */}
         <motion.div
